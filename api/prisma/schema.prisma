@@ -3,54 +3,39 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
-  PATRON
+  MEMBER
   LIBRARIAN
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-
-  reviews   Review[]
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(MEMBER)
+  createdAt    DateTime @default(now())
 }
 
 model Genre {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-
-  books Book[]
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  description String
+  books       Book[]
 }
 
 model Book {
   id          Int      @id @default(autoincrement())
   title       String
   author      String
-  publishedAt DateTime
+  isbn        String   @unique
+  totalCopies Int
+  genreId     Int
+  genre       Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
   createdAt   DateTime @default(now())
-
-  genreId Int
-  genre   Genre @relation(fields: [genreId], references: [id])
-
-  reviews Review[]
-}
-
-model Review {
-  id        Int      @id @default(autoincrement())
-  rating    Int
-  comment   String?
-
-  bookId Int
-  userId Int
-
-  book Book @relation(fields: [bookId], references: [id])
-  user User @relation(fields: [userId], references: [id])
-
-  createdAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
