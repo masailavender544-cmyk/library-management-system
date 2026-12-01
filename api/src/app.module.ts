@@ -1,12 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from './config/config.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { AuthModule } from './auth/auth.module';
-import { GenresModule } from './genres/genres.module';
-import { BooksModule } from './books/books.module';
-import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth.module';
+import { BooksModule } from './books.modules';
+import { GenresModule } from './genres.module';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, AuthModule, GenresModule, BooksModule, UsersModule],
+  imports: [AuthModule, BooksModule, GenresModule],
 })
 export class AppModule {}

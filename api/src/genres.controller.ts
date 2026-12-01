@@ -1,35 +1,54 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { GenresService } from './genres.service';
-import { CreateGenreDto } from './dto/create-genre.dto';
-import { UpdateGenreDto } from './dto/update-genre.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard } from '../auth/roles.guard';
-import { Roles } from '../auth/roles.decorator';
+import { CreateGenreDto } from './create-genre.dto';
+import { UpdateGenreDto } from './update-genres.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { RolesGuard } from './roles.guard';
+import { Roles } from './roles.decorator';
 
 @Controller('genres')
 export class GenresController {
   constructor(private readonly genresService: GenresService) {}
 
-  @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
-  create(@Body() dto: CreateGenreDto) { return this.genresService.create(dto); }
-
+  // Public: fills the genre dropdown on the catalogue page
   @Get()
-  findAll() { return this.genresService.findAll(); }
+  findAll() {
+    return this.genresService.findAll();
+  }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) { return this.genresService.findOne(id); }
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.genresService.findOne(id);
+  }
+
+  @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  create(@Body() dto: CreateGenreDto) {
+    return this.genresService.create(dto);
+  }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
+  @Roles('ADMIN')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateGenreDto) {
     return this.genresService.update(id, dto);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
-  remove(@Param('id', ParseIntPipe) id: number) { return this.genresService.remove(id); }
+  @Roles('ADMIN')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.genresService.remove(id);
+  }
 }

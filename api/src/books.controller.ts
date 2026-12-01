@@ -1,42 +1,62 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { BooksService } from './books.service';
-import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { RolesGuard } from '../auth/roles.guard';
-import { Roles } from '../auth/roles.decorator';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { BooksService } from './book.services';
+import { CreateBookDto } from './create-book.dto';
+import { UpdateBookDto } from './update-book.dto';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { RolesGuard } from './roles.guard';
+import { Roles } from './roles.decorator';
 
 @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
+  // Public: used by the catalogue page
   @Get()
   findAll(
     @Query('genreId') genreId?: string,
     @Query('search') search?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
   ) {
-    return this.booksService.findAll({ genreId, search, page, limit });
+    return this.booksService.findAll(
+      genreId ? Number(genreId) : undefined,
+      search?.trim() || undefined,
+    );
   }
 
+  // Public: used by the book detail page
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) { return this.booksService.findOne(id); }
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.findOne(id);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
-  create(@Body() dto: CreateBookDto) { return this.booksService.create(dto); }
+  @Roles('ADMIN')
+  create(@Body() dto: CreateBookDto) {
+    return this.booksService.create(dto);
+  }
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
+  @Roles('ADMIN')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateBookDto) {
     return this.booksService.update(id, dto);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('LIBRARIAN')
-  remove(@Param('id', ParseIntPipe) id: number) { return this.booksService.remove(id); }
+  @Roles('ADMIN')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.booksService.remove(id);
+  }
 }

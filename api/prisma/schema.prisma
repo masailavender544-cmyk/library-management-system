@@ -7,17 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  MEMBER
-  LIBRARIAN
-}
-
 model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique
   name         String
   passwordHash String
-  role         Role     @default(MEMBER)
+  role         String     @default("MEMBER")
   createdAt    DateTime @default(now())
 }
 
