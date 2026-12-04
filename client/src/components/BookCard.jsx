@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import AddToReadingListButton from './AddToReadingListButton';
 
 function BookCard({ book }) {
   const genreName = book.genre?.name;
@@ -12,6 +13,7 @@ function BookCard({ book }) {
         <h3 className="book-title">{book.title}</h3>
         <p className="book-author">{book.author}</p>
         {genreName && <p className="book-genre">{genreName}</p>}
+        <AddToReadingListButton book={book} />
       </div>
     </Link>
   );

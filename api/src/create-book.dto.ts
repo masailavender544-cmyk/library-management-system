@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateBookDto {
@@ -11,6 +11,15 @@ export class CreateBookDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  isbn!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  totalCopies!: number;
 
   @Type(() => Number)
   @IsInt()

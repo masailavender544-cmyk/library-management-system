@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import AddToReadingListButton from '../components/AddToReadingListButton';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -53,6 +54,7 @@ function BookDetail() {
         <article className="detail">
           <h1>{book.title}</h1>
           <p className="detail-author">by {book.author}</p>
+          <AddToReadingListButton book={book} />
           <dl className="detail-meta">
             {book.genre?.name && (
               <>
