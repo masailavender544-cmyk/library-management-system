@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { postJson, setToken } from '../lib/auth';
+import { extractToken, postJson, setToken } from '../lib/auth';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
@@ -16,12 +16,13 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const data = await postJson('/auth/register', form);
-      let token = data.access_token ?? data.token;
+      let token = extractToken(data);
       if (!token) {
         // API returned no token on register: log in with the same credentials
         const login = await postJson('/auth/login', { email: form.email, password: form.password });
-        token = login.access_token ?? login.token;
+        token = extractToken(login);
       }
+      if (!token) throw new Error('The server did not return a login token');
       setToken(token);
       navigate('/', { replace: true });
     } catch (err) {

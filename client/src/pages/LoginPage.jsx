@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { postJson, setToken } from '../lib/auth';
+import { extractToken, postJson, setToken } from '../lib/auth';
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
@@ -18,7 +18,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await postJson('/auth/login', form);
-      setToken(data.access_token ?? data.token);
+      const token = extractToken(data);
+      if (!token) throw new Error('The server did not return a login token');
+      setToken(token);
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message);
